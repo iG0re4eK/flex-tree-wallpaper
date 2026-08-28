@@ -13,11 +13,62 @@ export class Stick {
     this.debugColor = "green";
     this.originalAngle = angle;
 
+    this.speed = 0.07;
+
     this.endX = this.x + Math.sin(this.angle) * this.height;
     this.endY = this.y - Math.cos(this.angle) * this.height;
 
     if (this.depth < 8) {
       this.generateChildren();
+    }
+  }
+
+  moveTowards(targetAngle, speed) {
+    let diff = targetAngle - this.angle;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+
+    const maxStep = speed;
+    if (Math.abs(diff) > maxStep) {
+      this.angle += Math.sign(diff) * maxStep;
+    } else {
+      this.angle += diff;
+    }
+
+    this.endX = this.x + Math.sin(this.angle) * this.height;
+    this.endY = this.y - Math.cos(this.angle) * this.height;
+  }
+
+  update(mousePosition) {
+    const dx = mousePosition.x - this.x;
+    const dy = mousePosition.y - this.y;
+    const distance = Math.hypot(dx, dy);
+
+    const maxInfluenceDistance = this.radius * 1.5;
+
+    if (distance < maxInfluenceDistance && distance > 1) {
+      const angleToMouse = Math.atan2(dx, -dy);
+      const influence = 1 - distance / maxInfluenceDistance;
+
+      let angleDiff = angleToMouse - this.originalAngle;
+      angleDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
+
+      const maxAngleChange = Math.PI / 3;
+      const clampedAngleDiff = Math.max(
+        -maxAngleChange,
+        Math.min(maxAngleChange, angleDiff),
+      );
+
+      const targetAngle = this.originalAngle + clampedAngleDiff * influence;
+
+      this.moveTowards(targetAngle, this.speed);
+    } else {
+      this.moveTowards(this.originalAngle, this.speed);
+    }
+
+    for (const child of this.children) {
+      child.x = this.endX;
+      child.y = this.endY;
+      child.update(mousePosition);
     }
   }
 

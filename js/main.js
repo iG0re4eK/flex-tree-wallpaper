@@ -2,7 +2,7 @@ import { Tree } from "./Tree.js";
 
 const canvas = document.getElementById("canvas");
 const context = canvas.getContext("2d");
-const FPS = 120;
+const FPS = 30;
 const frameInterval = 1000 / FPS;
 
 let lastFrame = 0;
