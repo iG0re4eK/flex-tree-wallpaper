@@ -1,5 +1,16 @@
 export class Stick {
-  constructor(x, y, width, height, angle, color, radius, context, depth = 0) {
+  constructor(
+    x,
+    y,
+    width,
+    height,
+    angle,
+    color,
+    radius,
+    context,
+    depth,
+    maxDepth,
+  ) {
     this.x = x;
     this.y = y;
     this.width = width;
@@ -9,6 +20,8 @@ export class Stick {
     this.radius = radius;
     this.context = context;
     this.depth = depth;
+    this.maxDepth = maxDepth;
+
     this.children = [];
     this.debugColor = "green";
     this.originalAngle = angle;
@@ -18,7 +31,9 @@ export class Stick {
     this.endX = this.x + Math.sin(this.angle) * this.height;
     this.endY = this.y - Math.cos(this.angle) * this.height;
 
-    if (this.depth < 8) {
+    if (this.depth < this.maxDepth) {
+      console.log(depth, maxDepth);
+
       this.generateChildren();
     }
   }
@@ -43,7 +58,7 @@ export class Stick {
     const dy = mousePosition.y - this.y;
     const distance = Math.hypot(dx, dy);
 
-    const maxInfluenceDistance = this.radius * 1.5;
+    const maxInfluenceDistance = this.radius;
 
     if (distance < maxInfluenceDistance && distance > 1) {
       const angleToMouse = Math.atan2(dx, -dy);
@@ -81,14 +96,14 @@ export class Stick {
     const childHeight = this.height * scaleSize;
     const childRadius = this.radius * scaleSize;
 
-    const colorRatio = childDepth / 6;
+    const colorRatio = childDepth / 16;
     const r = 139 - (139 - 34) * colorRatio;
     const g = 69 + (139 - 69) * colorRatio;
     const b = 19 + (34 - 19) * colorRatio;
     const childColor = `rgb(${r}, ${g}, ${b})`;
 
-    const angleSpread = 1.2;
-    const baseAngleOffset = -0.6;
+    const angleSpread = 1.5;
+    const baseAngleOffset = -0.7;
 
     for (let i = 0; i < childCount; i++) {
       const angleOffset =
@@ -106,6 +121,7 @@ export class Stick {
         childRadius,
         this.context,
         childDepth,
+        this.maxDepth,
       );
 
       this.children.push(child);
@@ -178,6 +194,31 @@ export class Stick {
     this.context.arc(0, 0, 4, 0, Math.PI * 2);
     this.context.fillStyle = "blue";
     this.context.fill(); */
+
+    if (this.children.length === 0) {
+      this.context.beginPath();
+      this.context.ellipse(
+        0,
+        -this.height,
+        this.width * 0.8,
+        this.width * 2.5,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      this.context.fillStyle = "rgba(50, 200, 50, 0.8)";
+      this.context.fill();
+      this.context.strokeStyle = "darkgreen";
+      this.context.lineWidth = 2;
+      this.context.stroke();
+
+      this.context.beginPath();
+      this.context.moveTo(0, -this.height - this.width * 2);
+      this.context.lineTo(0, -this.height + this.width * 2);
+      this.context.strokeStyle = "rgba(0, 100, 0, 0.5)";
+      this.context.lineWidth = 1;
+      this.context.stroke();
+    }
 
     this.context.restore();
 
