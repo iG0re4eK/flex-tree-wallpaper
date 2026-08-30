@@ -15,7 +15,7 @@ export class Tree {
       this.widthSticks,
       this.heightSticks,
       0,
-      "brown",
+      "rgb(139, 69, 19)",
       this.heightSticks,
       this.context,
       0,

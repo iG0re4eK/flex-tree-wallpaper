@@ -32,7 +32,7 @@ export class Stick {
     this.endY = this.y - Math.cos(this.angle) * this.height;
 
     if (this.depth < this.maxDepth) {
-      this.generateChildren();
+      this.generateChildren(this.color);
     }
   }
 
@@ -85,7 +85,7 @@ export class Stick {
     }
   }
 
-  generateChildren() {
+  generateChildren(parentColor) {
     const childCount = 2 + Math.floor(Math.random() * 2);
     const childDepth = this.depth + 1;
 
@@ -94,11 +94,10 @@ export class Stick {
     const childHeight = this.height * scaleSize;
     const childRadius = this.radius * scaleSize;
 
-    const colorRatio = childDepth / 16;
-    const r = 139 - (139 - 34) * colorRatio;
-    const g = 69 + (139 - 69) * colorRatio;
-    const b = 19 + (34 - 19) * colorRatio;
-    const childColor = `rgb(${r}, ${g}, ${b})`;
+    const baseColor = parentColor || this.color;
+    console.log(baseColor);
+
+    const childColor = this.modifyColor(baseColor, childDepth);
 
     const angleSpread = 1.5;
     const baseAngleOffset = -0.7;
@@ -124,6 +123,35 @@ export class Stick {
 
       this.children.push(child);
     }
+  }
+  modifyColor(color, depth) {
+    const rgbMatch = color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+    if (!rgbMatch) return color;
+
+    let r = parseInt(rgbMatch[1]);
+    let g = parseInt(rgbMatch[2]);
+    let b = parseInt(rgbMatch[3]);
+
+    const factor = 1 - (depth / this.maxDepth) * -0.1;
+
+    if (depth === 0) {
+      return color;
+    }
+
+    r = Math.max(0, Math.min(255, Math.floor(r * factor)));
+    g = Math.max(0, Math.min(255, Math.floor(g * factor)));
+    b = Math.max(0, Math.min(255, Math.floor(b * factor)));
+
+    const randomVariation = 2;
+    r += Math.floor((Math.random() - 0.5) * randomVariation);
+    g += Math.floor((Math.random() - 0.5) * randomVariation);
+    b += Math.floor((Math.random() - 0.5) * randomVariation);
+
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
+
+    return `rgb(${r}, ${g}, ${b})`;
   }
 
   checkMouse(position) {
