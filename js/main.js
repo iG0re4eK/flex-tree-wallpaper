@@ -1,10 +1,10 @@
 import { Tree } from "./Tree.js";
 
 const CONFIG = {
-  FPS: 60,
+  FPS: 120,
   WIDTH_STICKS: 40,
   HEIGHT_STICKS: 300,
-  DEPTH: 8,
+  DEPTH: 7,
 };
 
 const canvas = document.getElementById("canvas");
@@ -16,8 +16,9 @@ let lastFrame = 0;
 let canvasWidth;
 let canvasHeight;
 let animationId = null;
-let isMouseMoving = true;
-let mouseTimeout = null;
+let isMouseMoving = false;
+let isMouseDown = false;
+// let mouseTimeout = null;
 
 let tree;
 let mousePosition = { x: 0, y: 0 };
@@ -42,6 +43,8 @@ function init() {
     context,
   );
 
+  tree.draw(mousePosition);
+
   lastFrame = performance.now();
   animate();
 }
@@ -51,11 +54,17 @@ function animate(timeStamp) {
 
   const deltaTime = timeStamp - lastFrame;
 
-  if (deltaTime >= frameInterval) {
-    if (tree && isMouseMoving) {
+  if (deltaTime > 0) {
+    if (isMouseMoving && isMouseDown) {
       tree.update(mousePosition);
     }
-    tree.draw(mousePosition);
+  }
+
+  if (deltaTime >= frameInterval) {
+    if (isMouseMoving && isMouseDown) {
+      tree.draw(mousePosition);
+    }
+
     lastFrame = timeStamp;
   }
 }
@@ -67,8 +76,25 @@ window.addEventListener("mousemove", (e) => {
 
   isMouseMoving = true;
 
-  clearTimeout(mouseTimeout);
+  /* clearTimeout(mouseTimeout);
   mouseTimeout = setTimeout(() => {
     isMouseMoving = false;
-  }, 100);
+  }, 100); */
+});
+
+window.addEventListener("mousedown", (e) => {
+  if (e.button === 0) {
+    isMouseDown = true;
+  }
+});
+
+window.addEventListener("mouseup", (e) => {
+  if (e.button === 0) {
+    isMouseDown = false;
+    isMouseMoving = false;
+  }
+});
+
+window.addEventListener("mouseleave", () => {
+  isMouseMoving = false;
 });

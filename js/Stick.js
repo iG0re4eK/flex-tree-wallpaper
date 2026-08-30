@@ -26,14 +26,12 @@ export class Stick {
     this.debugColor = "green";
     this.originalAngle = angle;
 
-    this.speed = 0.07;
+    this.speed = 0.02;
 
     this.endX = this.x + Math.sin(this.angle) * this.height;
     this.endY = this.y - Math.cos(this.angle) * this.height;
 
     if (this.depth < this.maxDepth) {
-      console.log(depth, maxDepth);
-
       this.generateChildren();
     }
   }
