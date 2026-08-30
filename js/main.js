@@ -63,9 +63,8 @@ function animate(timeStamp) {
   if (deltaTime >= frameInterval) {
     if (isMouseMoving && isMouseDown) {
       tree.draw(mousePosition);
+      lastFrame = timeStamp;
     }
-
-    lastFrame = timeStamp;
   }
 }
 
@@ -98,3 +97,16 @@ window.addEventListener("mouseup", (e) => {
 window.addEventListener("mouseleave", () => {
   isMouseMoving = false;
 });
+
+setInterval(() => {
+  if (document.hidden) return;
+  if (!tree) return;
+
+  const imageData = context.getImageData(0, 0, 1, 1);
+  const pixel = imageData.data;
+
+  if (pixel[0] < 10 && pixel[1] < 10 && pixel[2] < 10) {
+    tree.draw(mousePosition);
+    needsRedraw = false;
+  }
+}, 1000);

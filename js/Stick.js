@@ -95,7 +95,6 @@ export class Stick {
     const childRadius = this.radius * scaleSize;
 
     const baseColor = parentColor || this.color;
-    console.log(baseColor);
 
     const childColor = this.modifyColor(baseColor, childDepth);
 
