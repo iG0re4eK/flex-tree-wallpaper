@@ -123,6 +123,7 @@ export class Stick {
       this.children.push(child);
     }
   }
+
   modifyColor(color, depth) {
     const rgbMatch = color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
     if (!rgbMatch) return color;

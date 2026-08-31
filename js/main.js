@@ -1,10 +1,10 @@
 import { Tree } from "./Tree.js";
 
 const CONFIG = {
-  FPS: 120,
+  FPS: 60,
   WIDTH_STICKS: 40,
   HEIGHT_STICKS: 300,
-  DEPTH: 7,
+  DEPTH: 6,
 };
 
 const canvas = document.getElementById("canvas");
@@ -33,6 +33,14 @@ function init() {
   canvasHeight = window.innerHeight;
   canvas.width = canvasWidth;
   canvas.height = canvasHeight;
+
+  if (context && context.clearRect) {
+    context.clearRect(0, 0, canvasWidth, canvasHeight);
+  }
+
+  if (tree) {
+    tree = null;
+  }
 
   tree = new Tree(
     canvasWidth / 2,
@@ -99,14 +107,12 @@ window.addEventListener("mouseleave", () => {
 });
 
 setInterval(() => {
-  if (document.hidden) return;
-  if (!tree) return;
+  if (document.hidden || !tree) return;
 
   const imageData = context.getImageData(0, 0, 1, 1);
   const pixel = imageData.data;
 
   if (pixel[0] < 10 && pixel[1] < 10 && pixel[2] < 10) {
     tree.draw(mousePosition);
-    needsRedraw = false;
   }
 }, 1000);
